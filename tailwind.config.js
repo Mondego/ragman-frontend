@@ -7,7 +7,12 @@ module.exports = {
   ],
   darkMode: 'class',
   theme: {
-    extend: {},
+    extend: {
+      typography: {
+        // Replies bring their own quote marks
+        DEFAULT: { css: { blockquote: { quotes: 'none' } } },
+      },
+    },
   },
   variants: {
     extend: {
