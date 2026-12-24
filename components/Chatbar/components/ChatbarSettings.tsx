@@ -1,13 +1,12 @@
 import { IconFileExport, IconSettings } from '@tabler/icons-react';
 import { useContext, useState } from 'react';
 
-import { useTranslation } from 'next-i18next';
+import { useTranslation } from 'next-i18next/pages';
 
-import HomeContext from '@/pages/home/home.context';
+import HomeContext from '@/components/Home/home.context';
 
 import { SettingDialog } from '@/components/Settings/SettingDialog';
 
-import { Key } from '../../Settings/Key';
 import { SidebarButton } from '../../Sidebar/SidebarButton';
 import ChatbarContext from '../Chatbar.context';
 import { ClearConversations } from './ClearConversations';
@@ -18,8 +17,6 @@ export const ChatbarSettings = () => {
 
   const {
     state: {
-      apiKey,
-      lightMode,
       conversations,
     },
     dispatch: homeDispatch,
@@ -48,6 +45,10 @@ export const ChatbarSettings = () => {
         onClick={() => setIsSettingDialog(true)}
       />
 
+      <SettingDialog
+        open={isSettingDialogOpen}
+        onClose={() => setIsSettingDialog(false)}
+      />
     </div>
   );
 };

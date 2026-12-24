@@ -1,16 +1,12 @@
 import { IconX } from '@tabler/icons-react';
 import { FC, RefObject, memo, useEffect, useRef, useState } from 'react';
 
-import { useTranslation } from 'next-i18next';
+import { useTranslation } from 'next-i18next/pages';
 
 import { NEXT_PUBLIC_COMMENT_MAX_LENGTH } from '@/utils/app/const';
 
 import { Conversation } from '@/types/chat';
 import { FeedbackOption } from '@/types/feedback';
-
-import axios from 'axios';
-import { measureMemory } from 'vm';
-import { Message } from 'postcss';
 
 interface Props {
   onClose: () => void;
@@ -70,18 +66,19 @@ export const FeedbackForm: FC<Props> = memo(
         ? userComment
         : undefined;
 
-      console.log(finalTag, finalComment);
-
       if (selectedConversation != null) {
-        axios
-          .post('http://127.0.0.1:5000/api/feedback-detail', {
+        fetch('/api/feedback-detail', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
             conversationId: selectedConversation.id,
             index: messageIndex,
             feedback: finalTag,
             comment: finalComment,
-          })
+          }),
+        })
           .then((response) => {
-            console.log('Detailed feedback sent:', response.data);
+            if (!response.ok) throw new Error(response.statusText);
           })
           .catch((error) => {
             console.error('Error sending detailed feedback:', error);

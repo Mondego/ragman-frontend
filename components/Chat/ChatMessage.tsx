@@ -12,7 +12,8 @@ import {
 } from '@tabler/icons-react';
 import {
   FC,
-  RefObject,
+  ReactNode,
+  isValidElement,
   memo,
   useCallback,
   useContext,
@@ -21,13 +22,13 @@ import {
   useState,
 } from 'react';
 
-import { useTranslation } from 'next-i18next';
+import { useTranslation } from 'next-i18next/pages';
 
 import { updateConversation } from '@/utils/app/conversation';
 
 import { Message, Rating } from '@/types/chat';
 
-import HomeContext from '@/pages/home/home.context';
+import HomeContext from '@/components/Home/home.context';
 
 import { CodeBlock } from '../Markdown/CodeBlock';
 import { MemoizedReactMarkdown } from '../Markdown/MemoizedReactMarkdown';
@@ -141,20 +142,15 @@ export const ChatMessage: FC<Props> = memo(
 
     const handleResponse = (userRating: Rating) => {
       if (rating === 'none' && selectedConversation && onRate) {
-        console.log(selectedConversation);
         setRating(userRating);
 
         onRate({ ...message, rating: userRating }, messageIndex);
 
         if (userRating === 'negative') {
-          console.log('thumbs down');
           setGettingFeedback(true);
-        } else if (userRating === 'positive') {
-          console.log('thumbs up');
         }
 
-        // Add the API call here
-        fetch('http://127.0.0.1:5000/api/feedback', {
+        fetch('/api/feedback', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
@@ -165,9 +161,8 @@ export const ChatMessage: FC<Props> = memo(
             feedback: userRating,
           }),
         })
-          .then((response) => response.json())
-          .then((data) => {
-            console.log('Success:', data);
+          .then((response) => {
+            if (!response.ok) throw new Error(response.statusText);
           })
           .catch((error) => {
             console.error('Error:', error);
@@ -286,40 +281,24 @@ export const ChatMessage: FC<Props> = memo(
             ) : (
               <div className="flex flex-col">
                 <MemoizedReactMarkdown
-                  children={message.content}
-                  className="prose dark:prose-invert flex-1"
                   remarkPlugins={[remarkMath, remarkGfm, remarkBreaks]}
                   rehypePlugins={[[rehypeKatex, { output: "mathml" }]]}
                   components={{
-                    code({ node, inline, className, children, ...props }) {
-                      if (children.length) {
-                        if (children[0] == '▍') {
-                          return (
-                            <span className="animate-pulse cursor-default mt-1">
-                              ▍
-                            </span>
-                          );
-                        }
+                    // Fenced code is a <pre> with a <code> inside. Other code is inline.
+                    pre({ children }) {
+                      const code = isValidElement<{
+                        className?: string;
+                        children?: ReactNode;
+                      }>(children)
+                        ? children.props
+                        : { children };
+                      const match = /language-(\w+)/.exec(code.className || '');
 
-                        children[0] = (children[0] as string).replace(
-                          '`▍`',
-                          '▍',
-                        );
-                      }
-
-                      const match = /language-(\w+)/.exec(className || '');
-
-                      return !inline ? (
+                      return (
                         <CodeBlock
-                          key={Math.random()}
                           language={(match && match[1]) || ''}
-                          value={String(children).replace(/\n$/, '')}
-                          {...props}
+                          value={String(code.children ?? '').replace(/\n$/, '')}
                         />
-                      ) : (
-                        <code className={className} {...props}>
-                          {children}
-                        </code>
                       );
                     },
                     table({ children }) {
@@ -345,12 +324,7 @@ export const ChatMessage: FC<Props> = memo(
                     },
                   }}
                 >
-                  {/*`${message.content}${messageIsStreaming &&
-                    messageIndex ==
-                    (selectedConversation?.messages.length ?? 0) - 1
-                    ? '`▍`'
-                    : ''
-                    }`*/}
+                  {message.content}
                 </MemoizedReactMarkdown>
 
                 {/* BUTTONS */}
@@ -378,9 +352,8 @@ export const ChatMessage: FC<Props> = memo(
                       <div className="invisible group-hover:visible focus:visible md:-mr-0 ml-1 md:ml-0 flex flex-col md:flex-row gap-4 md:gap-1 items-center md:items-start justify-end md:justify-start">
                         <button
                           className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-                          onClick={() =>
-                            console.log(handleResponse('positive'))
-                          }
+                          title="Good response"
+                          onClick={() => handleResponse('positive')}
                         >
                           {rating === 'positive' ? (
                             <IconThumbUpFilled size={20} />
@@ -394,9 +367,8 @@ export const ChatMessage: FC<Props> = memo(
                       <div className="invisible group-hover:visible focus:visible md:-mr-0 ml-1 md:ml-0 flex flex-col md:flex-row gap-4 md:gap-1 items-center md:items-start justify-end md:justify-start">
                         <button
                           className="text-gray-500 hover:text-gray-700 dark:text-gray-400 dark:hover:text-gray-300"
-                          onClick={() =>
-                            console.log(handleResponse('negative'))
-                          }
+                          title="Bad response"
+                          onClick={() => handleResponse('negative')}
                         >
                           {rating === 'negative' ? (
                             <IconThumbDownFilled size={20} />

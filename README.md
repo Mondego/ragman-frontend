@@ -1,70 +1,97 @@
-# RAGMan frontend
+# RAGMan Frontend
 
-## About
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](license)
+[![Node 22+](https://img.shields.io/badge/node-22+-blue.svg)](https://nodejs.org)
+[![Paper](https://img.shields.io/badge/paper-SIGCSE%20Virtual%202024-green.svg)](https://doi.org/10.1145/3649165.3690094)
 
-RAGMan frontend is a fork of [ChatBot-UI](https://github.com/mckaywrigley/chatbot-ui) at around Nov 8, 2023, which is further developed by the Mondego group at UC Irvine. Our project is a true fork, in the sense that it does not follow ChatBot-UI any longer. Our UI aims to be feature poor and very simple. Unlike the original ChatBot-UI, RAGMan frontend requires a second web app, RAGMan-backend, to work. All the fancy intelligent actions are done in RAGMan-backend.
+The chat UI for RAGMan, an open source framework for AI tutors and assistants.
 
-![RAGMan frontend](./public/screenshots/screenshot-0402023.jpg)
+It needs the [RAGMan backend](https://github.com/irisma00/ragman-backend).
 
+![RAGMan chat](./public/screenshots/chat.png)
 
-## Running Locally
+## Features
 
-NOTE: requires NodeJS version 18 or above.
+* Pick an assistant and chat
+* Streamed replies with code, tables and math
+* Rate replies and leave comments
+* Saved chats, folders and prompts, kept in your browser
+* Export your chats
+* Light and dark mode
+* 22 languages
 
-**1. Clone Repo**
+## Quick start
 
-```bash
-git clone https://github.com/Mondego/ragman-frontend.git
-```
-
-**2. Install Dependencies**
-
-```bash
-npm i
-```
-
-**3. Provide OpenAI API Key**
-
-Create a .env.local file in the root of the repo with your OpenAI API Key: (This step is unnecessary, because we call openai API from backend, but you can set the key to make sure the frontend is running)
-
-```bash
-OPENAI_API_KEY=YOUR_KEY
-```
-
-> You can set `OPENAI_API_HOST` where access to the official OpenAI host is restricted or unavailable, allowing users to configure an alternative host for their specific needs.
-
-> Additionally, if you have multiple OpenAI Organizations, you can set `OPENAI_ORGANIZATION` to specify one.
-
-**4. Run App**
-* run locally
-    ```bash
+1. Start the [backend](https://github.com/irisma00/ragman-backend). It has a mock mode that needs no API key.
+2. Install [Node.js](https://nodejs.org) 22 or higher.
+3. Run the UI:
+    ```sh
+    git clone https://github.com/Mondego/ragman-frontend.git
+    cd ragman-frontend
+    npm install
     npm run dev
     ```
+4. Open http://localhost:3333.
 
-* use this command for server running
-    ```bash
-    npm run dev -- -p 3333
-    ```
+The UI needs no OpenAI key. The backend makes those calls.
 
+## Run in production
 
-**5. Use It**
+```sh
+npm run build
+npm start
+```
 
-You should be able to start chatting.
+The UI has no login. Add one before you open it to the internet.
 
-## Configuration
+## Settings
 
-When deploying the application, the following environment variables can be set:
+Copy `.env.example` to `.env.local`.
 
-| Environment Variable              | Default value                  | Description                                                                                                                               |
-| --------------------------------- | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| RAGMAN_BACKEND_HOST               |   http://localhost:5000        | The url for the server                                             |
-| RAGMAN_API_KEY                    |   123                          | Eventually, we'll implement this...                                |
-| NEXT_PUBLIC_NAME                  |                                | The user-facing name of the app                                    |
-| NEXT_PUBLIC_MAX_LENGTH            |   1000                         | The maximum number of characters the user can send in a message                                |
-| NEXT_PUBLIC_COMMENT_MAX_LENGTH            |   1000                         | The maximum number of characters the user can enter in a comment                                |
+| Name | Default | Use |
+|---|---|---|
+| `RAGMAN_BACKEND_HOST` | `http://127.0.0.1:5000` | Backend address |
+| `NEXT_PUBLIC_NAME` | `RAGMan` | App name |
+| `NEXT_PUBLIC_DISCLAIMER` | none | Text at the top of each chat |
+| `NEXT_PUBLIC_MAX_LENGTH` | `1000` | Longest message, in characters |
+| `NEXT_PUBLIC_COMMENT_MAX_LENGTH` | `1000` | Longest comment, in characters |
 
+Rebuild after you change a `NEXT_PUBLIC_` setting.
 
-## Contact
+## Docker
 
-If you have any questions, feel free to reach out to Iris Ma on [Iris Ma](mailto:huaiyaom@uci.edu).
+```sh
+docker compose up --build
+```
 
+The container must be able to reach the backend. By default, the backend only accepts calls from its own machine.
+Set `RAGMAN_BACKEND_HOST` to its address.
+
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Citation
+
+If you use RAGMan in research, please cite
+[our paper](https://doi.org/10.1145/3649165.3690094):
+
+```bibtex
+@inproceedings{ma2024ragman,
+  author    = {Ma, Iris and Krone Martins, Alberto and Lopes, Cristina Videira},
+  title     = {Integrating AI Tutors in a Programming Course},
+  booktitle = {Proceedings of the 2024 ACM Virtual Global Computing Education Conference V. 1 (SIGCSE Virtual 2024)},
+  year      = {2024},
+  publisher = {ACM},
+  address   = {New York, NY, USA},
+  doi       = {10.1145/3649165.3690094}
+}
+```
+
+## Credits
+
+A fork of [ChatBot-UI](https://github.com/mckaywrigley/chatbot-ui) from November 2023.
+
+## License
+
+[MIT](license)

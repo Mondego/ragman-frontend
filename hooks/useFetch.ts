@@ -51,7 +51,7 @@ export const useFetch = () => {
         return result;
       })
       .catch(async (err) => {
-        const contentType = err.headers.get('content-type');
+        const contentType = err.headers?.get('content-type');
 
         const errResult =
           contentType && contentType?.indexOf('application/problem+json') !== -1

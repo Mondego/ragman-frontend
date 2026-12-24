@@ -3,8 +3,7 @@ import { Message } from '@/types/chat';
 import { RAGMAN_BACKEND_HOST } from '../app/const';
 
 import {
-  ParsedEvent,
-  ReconnectInterval,
+  EventSourceMessage,
   createParser,
 } from 'eventsource-parser';
 
@@ -48,7 +47,7 @@ export const RagmanBackendStream = async (
   const decoder = new TextDecoder();
 
   if (res.status !== 200) {
-    const result = await res.json();
+    const result = await res.json().catch(() => ({}));
     if (result.error) {
       throw new RagmanBackendError(
         result.error.message,
@@ -58,39 +57,43 @@ export const RagmanBackendStream = async (
       );
     } else {
       throw new Error(
-        `Ragman Backend returned an error: ${
-          decoder.decode(result?.value) || result.statusText
-        }`,
+        `Ragman Backend returned an error: ${res.status} ${res.statusText}`,
       );
     }
   }
 
   const stream = new ReadableStream({
     async start(controller) {
-      const onParse = (event: ParsedEvent | ReconnectInterval) => {
-        if (event.type === 'event') {
+      let closed = false;
+      const onEvent = (event: EventSourceMessage) => {
+        if (!closed) {
           const data = event.data;
 
           try {
             const json = JSON.parse(data);
             if (json.finish_reason != null) {
+              closed = true;
               controller.close();
               return;
             }
-            const text = json.content;
+            const text = json.content ?? '';
             const queue = encoder.encode(text);
             controller.enqueue(queue);
           } catch (e) {
+            closed = true;
             controller.error(e);
           }
         }
       };
 
-      const parser = createParser(onParse);
+      const parser = createParser({ onEvent });
 
       for await (const chunk of res.body as any) {
-        parser.feed(decoder.decode(chunk));
+        parser.feed(decoder.decode(chunk, { stream: true }));
       }
+
+      // The backend stopped without a finish reason
+      if (!closed) controller.close();
     },
   });
 
