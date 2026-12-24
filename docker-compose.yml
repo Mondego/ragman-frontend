@@ -1,9 +1,9 @@
-version: '3.6'
-
 services:
-  chatgpt:
+  ragman-frontend:
     build: .
     ports:
       - 3333:3333
     environment:
-      - 'OPENAI_API_KEY='
+      RAGMAN_BACKEND_HOST: ${RAGMAN_BACKEND_HOST:-http://host.docker.internal:5000}
+    extra_hosts:
+      - host.docker.internal:host-gateway

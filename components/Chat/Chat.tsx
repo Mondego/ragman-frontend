@@ -11,9 +11,10 @@ import {
 } from 'react';
 import toast from 'react-hot-toast';
 
-import { useTranslation } from 'next-i18next';
+import { useTranslation } from 'next-i18next/pages';
 
 import { getEndpoint } from '@/utils/app/api';
+import { APP_NAME, DISCLAIMER } from '@/utils/app/const';
 import {
   saveConversation,
   saveConversations,
@@ -23,7 +24,7 @@ import { throttle } from '@/utils/data/throttle';
 
 import { ChatBody, Conversation, Message } from '@/types/chat';
 
-import HomeContext from '@/pages/home/home.context';
+import HomeContext from '@/components/Home/home.context';
 
 import Spinner from '../Spinner';
 import { ChatInput } from './ChatInput';
@@ -31,7 +32,6 @@ import { ChatLoader } from './ChatLoader';
 import { ErrorMessageDiv } from './ErrorMessageDiv';
 import { AssistantSelect } from './AssistantSelect';
 import { MemoizedChatMessage } from './MemoizedChatMessage';
-import home from '@/pages/home';
 
 interface Props {
   stopConversationRef: MutableRefObject<boolean>;
@@ -46,7 +46,6 @@ export const Chat = memo(({ stopConversationRef }: Props) => {
       conversations,
       assistants,
       assistantsError,
-      apiKey,
       messageIsStreaming,
       loading,
       prompts,
@@ -92,11 +91,9 @@ export const Chat = memo(({ stopConversationRef }: Props) => {
         });
         homeDispatch({ field: 'loading', value: true });
         homeDispatch({ field: 'messageIsStreaming', value: true });
-        console.log("Conversation length: " + updatedConversation.messages.length);
         const chatBody: ChatBody = {
           message: message,
           position: updatedConversation.messages.length - 1,
-          key: apiKey,
           cid: updatedConversation.id,
           aid: updatedConversation.assistant?.aid ? updatedConversation.assistant?.aid : "-1"
         };
@@ -115,7 +112,7 @@ export const Chat = memo(({ stopConversationRef }: Props) => {
         if (!response.ok) {
           homeDispatch({ field: 'loading', value: false });
           homeDispatch({ field: 'messageIsStreaming', value: false });
-          toast.error(response.statusText);
+          toast.error(response.statusText || t('RAGMan may be experiencing issues.'));
           return;
         }
 
@@ -148,9 +145,8 @@ export const Chat = memo(({ stopConversationRef }: Props) => {
           }
           const { value, done: doneReading } = await reader.read();
           done = doneReading;
-          const chunkValue = decoder.decode(value);
+          const chunkValue = decoder.decode(value, { stream: !doneReading });
           text += chunkValue;
-          console.log(text);
           if (isFirst) {
             isFirst = false;
 
@@ -206,7 +202,6 @@ export const Chat = memo(({ stopConversationRef }: Props) => {
       }
     },
     [
-      apiKey,
       conversations,
       selectedConversation,
       stopConversationRef,
@@ -300,7 +295,7 @@ export const Chat = memo(({ stopConversationRef }: Props) => {
 
   const onClearAll = () => {
     if (
-      confirm(t<string>('Are you sure you want to clear all messages?')) &&
+      confirm(t('Are you sure you want to clear all messages?')) &&
       selectedConversation
     ) {
       handleUpdateConversation(selectedConversation, {
@@ -330,14 +325,6 @@ export const Chat = memo(({ stopConversationRef }: Props) => {
       .replace(/\\\((.*?)\\\)/g, '$$$1$')
       .replace(/\\\[(.*?)\\\]/g, '$$$$$1$$$');
   }
-
-  // useEffect(() => {
-  //   console.log('currentMessage', currentMessage);
-  //   if (currentMessage) {
-  //     handleSend(currentMessage);
-  //     homeDispatch({ field: 'currentMessage', value: undefined });
-  //   }
-  // }, [currentMessage]);
 
   useEffect(() => {
     throttledScrollDown();
@@ -373,19 +360,7 @@ export const Chat = memo(({ stopConversationRef }: Props) => {
 
   return (
     <div className="relative flex-1 overflow-hidden bg-white dark:bg-[#343541]">
-      {!apiKey ? (
-        <div className="mx-auto flex h-full w-[300px] flex-col justify-center space-y-6 sm:w-[600px]">
-          <div className="text-center text-4xl font-bold text-black dark:text-white">
-            Welcome to {process.env.NEXT_PUBLIC_NAME}
-          </div>
-          <div className="text-center text-lg text-black dark:text-white">
-            <div className="mb-8">{process.env.NEXT_PUBLIC_NAME + ` is based on RAGMan-frontend, an open source clone of OpenAI's ChatGPT UI.`}</div>
-            <div className="mb-2 font-bold">
-              Important: {process.env.NEXT_PUBLIC_NAME} is 100% unaffiliated with OpenAI.
-            </div>
-          </div>
-        </div>
-      ) : assistantsError ? (
+      {assistantsError ? (
         <ErrorMessageDiv error={assistantsError} />
       ) : (
         <>
@@ -404,7 +379,7 @@ export const Chat = memo(({ stopConversationRef }: Props) => {
                       </div>
                     ) : (
                       <div>
-                        {process.env.NEXT_PUBLIC_NAME}
+                        {APP_NAME}
                         <div className="flex h-full flex-col space-y-4 rounded-lg border border-neutral-200 p-4 dark:border-neutral-600">
                           <AssistantSelect />
                         </div>
@@ -424,20 +399,17 @@ export const Chat = memo(({ stopConversationRef }: Props) => {
                     <IconClearAll size={18} />
                   </button>
                 </div>
-                <MemoizedChatMessage
-                  key={-1}
-                  message={
-                    { 
-                      role: "assistant", 
-                      content: "Disclaimer",
-                      rating: "none"
-                    }
-                  }
-                  messageIndex={-1}
-                  onEdit={undefined}
-                  onRate={undefined}
-                  handleShowFeedbackForm={undefined}
-                />
+                {DISCLAIMER && (
+                  <MemoizedChatMessage
+                    key={-1}
+                    message={{
+                      role: 'assistant',
+                      content: DISCLAIMER,
+                      rating: 'none',
+                    }}
+                    messageIndex={-1}
+                  />
+                )}
                 {selectedConversation?.messages.map((message, index) => (
                   <MemoizedChatMessage
                     key={index}

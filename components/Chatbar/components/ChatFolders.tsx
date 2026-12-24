@@ -2,7 +2,7 @@ import { useContext } from 'react';
 
 import { FolderInterface } from '@/types/folder';
 
-import HomeContext from '@/pages/home/home.context';
+import HomeContext from '@/components/Home/home.context';
 
 import Folder from '@/components/Folder';
 

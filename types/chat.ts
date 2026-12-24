@@ -13,7 +13,6 @@ export type Rating = 'positive' | 'negative' | 'none';
 export interface ChatBody {
   message: Message;
   position: number;
-  key: string;
   cid: string,
   aid: string,
 }

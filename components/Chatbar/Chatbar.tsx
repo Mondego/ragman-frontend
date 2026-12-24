@@ -1,6 +1,6 @@
 import { useCallback, useContext, useEffect } from 'react';
 
-import { useTranslation } from 'next-i18next';
+import { useTranslation } from 'next-i18next/pages';
 
 import { useCreateReducer } from '@/hooks/useCreateReducer';
 
@@ -11,7 +11,7 @@ import { exportData, importData } from '@/utils/app/importExport';
 import { Conversation } from '@/types/chat';
 import { LatestExportFormat, SupportedExportFormats } from '@/types/export';
 
-import HomeContext from '@/pages/home/home.context';
+import HomeContext from '@/components/Home/home.context';
 
 import { ChatFolders } from './components/ChatFolders';
 import { ChatbarSettings } from './components/ChatbarSettings';
@@ -42,15 +42,6 @@ export const Chatbar = () => {
     state: { searchTerm, filteredConversations },
     dispatch: chatDispatch,
   } = chatBarContextValue;
-
-  const handleApiKeyChange = useCallback(
-    (apiKey: string) => {
-      homeDispatch({ field: 'apiKey', value: apiKey });
-
-      localStorage.setItem('apiKey', apiKey);
-    },
-    [homeDispatch],
-  );
 
   const handleExportData = () => {
     exportData();
@@ -166,7 +157,6 @@ export const Chatbar = () => {
         handleClearConversations,
         handleImportConversations,
         handleExportData,
-        handleApiKeyChange,
       }}
     >
       <Sidebar<Conversation>

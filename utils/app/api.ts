@@ -1,3 +1,3 @@
 export const getEndpoint = () => {
-  return 'api/chat';
+  return '/api/chat';
 };

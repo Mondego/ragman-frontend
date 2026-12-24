@@ -7,7 +7,7 @@ import { savePrompts } from '@/utils/app/prompts';
 
 import { Prompt } from '@/types/prompt';
 
-import HomeContext from '@/pages/home/home.context';
+import HomeContext from '@/components/Home/home.context';
 
 import { PromptFolders } from './components/PromptFolders';
 import { PromptbarSettings } from './components/PromptbarSettings';

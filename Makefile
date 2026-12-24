@@ -3,16 +3,16 @@ include .env
 .PHONY: all
 
 build:
-	docker build -t chatbot-ui .
+	docker build -t ragman-frontend .
 
 run:
 	export $(cat .env | xargs)
-	docker stop chatbot-ui || true && docker rm chatbot-ui || true
-	docker run --name chatbot-ui --rm -e OPENAI_API_KEY=${OPENAI_API_KEY} -p 3333:3333 chatbot-ui
+	docker stop ragman-frontend || true && docker rm ragman-frontend || true
+	docker run --name ragman-frontend --rm -e RAGMAN_BACKEND_HOST=${RAGMAN_BACKEND_HOST} -p 3333:3333 ragman-frontend
 
 logs:
-	docker logs -f chatbot-ui
+	docker logs -f ragman-frontend
 
 push:
-	docker tag chatbot-ui:latest ${DOCKER_USER}/chatbot-ui:${DOCKER_TAG}
-	docker push ${DOCKER_USER}/chatbot-ui:${DOCKER_TAG}
+	docker tag ragman-frontend:latest ${DOCKER_USER}/ragman-frontend:${DOCKER_TAG}
+	docker push ${DOCKER_USER}/ragman-frontend:${DOCKER_TAG}
